@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trampolino · Job-search launchpad</title>
+<meta name="description" content="A personal launchpad of job-search websites. Search, filter, pin favourites and open any platform in one click.">
+<style>
+:root{--bg:#eef2f0;--panel:#fff;--ink:#15211e;--muted:#5b6b66;--line:#d9e1de;--accent:#0f6b62;--accent-ink:#fff;--soft:#dcefea;--pin:#d98a14;--l:90%;--c1:28%;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101715;--bg:#101715;--panel:#18211e;--ink:#e6efec;--muted:#93a49e;--line:#2a3733;--accent:#4fc2b2;--accent-ink:#0b1412;--soft:#1e3330;--pin:#f0b44d;--l:22%;--c1:80%;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shell{max-width:1180px;margin:auto;padding:26px 20px 56px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 24px;margin-bottom:18px}
+h1{margin:0;font:600 34px/1 "Iowan Old Style","Palatino Linotype",Georgia,serif;letter-spacing:-.5px}
+.sub{margin:6px 0 0;color:var(--muted);font-size:14px}
+.search{flex:1 1 340px;max-width:520px;position:relative}
+.search input{width:100%;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:6px 11px;font-size:13px}
+.chip:hover{border-color:var(--accent);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip.reg{font-size:12px;padding:4px 10px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 4px;color:var(--muted);font-size:13px}
+.open-all{border:1px solid var(--accent);background:var(--panel);color:var(--accent);border-radius:8px;padding:7px 13px;font-weight:600;font-size:13px}
+.open-all.armed{background:var(--accent);color:var(--accent-ink)}
+h2{font-size:15px;margin:26px 0 10px;display:flex;gap:8px;align-items:baseline}
+h2 small{font-weight:400;color:var(--muted);font-size:12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px 6px 7px;font-weight:600;font-size:13px}
+.pill:hover,.card:hover{border-color:var(--accent)}
+.tile{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:14px;background:hsl(var(--h) 45% var(--l));color:hsl(var(--h) 55% var(--c1))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;gap:10px;align-items:center}
+.who{min-width:0;flex:1}
+.name{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name::after{content:"";position:absolute;inset:0;border-radius:12px}
+.meta{font-size:12px;color:var(--muted)}
+.pin{position:relative;z-index:1;border:0;background:none;font-size:19px;line-height:1;color:var(--muted);padding:2px 4px;border-radius:6px}
+.pin[aria-pressed=true]{color:var(--pin)}
+.card p{margin:0;font-size:13px;color:var(--muted);flex:1}
+.tag{align-self:flex-start;font-size:11px;font-weight:600;color:var(--accent);background:var(--soft);border-radius:5px;padding:2px 7px}
+.empty{padding:36px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+footer{margin-top:34px;color:var(--muted);font-size:12px}
+@media(max-width:560px){h1{font-size:28px}.shell{padding:18px 14px 40px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <h1>Trampolino</h1>
+      <p class="sub"><span id="total"></span> job-search platforms · one click to open</p>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="Search by name or purpose…  ( / )" autocomplete="off" aria-label="Search platforms"></div>
+  </header>
+
+  <div class="filters" id="cats" role="group" aria-label="Category"></div>
+  <div class="filters" id="regs" role="group" aria-label="Country or region"></div>
+
+  <div class="bar"><span id="count"></span><button class="open-all" id="openAll"></button></div>
+
+  <div id="extras"></div>
+  <div id="list"></div>
+
+  <footer>Pins and recent sites are stored in this browser only. Set this file as your browser homepage to start every search from here.</footer>
+</div>
+
+<script>
+const DATA=[["Welcome to the Jungle","https://www.welcometothejungle.com/en/jobs","General job boards","Europe","Explore companies and vacancies with filters for experience, contract and remote work.",0,"Job board"],["Joinrs","https://www.joinrs.com/","Italian platforms","Italy","Graduate, student and early-career opportunities.",0,"Job board"],["Wellfound","https://wellfound.com/jobs","Tech","Global","Startup-focused opportunities across software, product and data.",0,"Tech board"],["InfoJobs","https://www.infojobs.it/","General job boards","Italy","Broad Italian job market with filters for location, contract and experience.",0,"Job board"],["LinkedIn Jobs","https://www.linkedin.com/jobs/","General job boards","Global","Professional vacancies, company discovery, networking and recruiter visibility.",0,"Job board"],["Indeed Italy","https://it.indeed.com/","General job boards","Italy","Broad job search across employers and job boards, including local opportunities.",0,"Job board"],["Jooble","https://it.jooble.org/","Aggregators & APIs","Italy","Aggregates vacancies from employers and other job websites.",0,"Aggregator"],["Careerjet","https://www.careerjet.it/","Aggregators & APIs","Italy","Search engine indexing job listings from company sites and recruitment boards.",0,"Aggregator"],["Jobrapido","https://it.jobrapido.com/","Aggregators & APIs","Italy","Job search engine for vacancies across multiple sources.",0,"Aggregator"],["Jobsora","https://it.jobsora.com/","Aggregators & APIs","Italy","Aggregated vacancies with profile and job-alert features.",0,"Aggregator"],["Jobbydoo","https://www.jobbydoo.it/","Aggregators & APIs","Italy","Italian job-search engine collecting offers from different sources.",0,"Aggregator"],["Talent.com","https://it.talent.com/","Aggregators & APIs","Italy","Search vacancies across employers and recruitment sources.",0,"Aggregator"],["Glassdoor","https://www.glassdoor.it/Lavoro/index.htm","General job boards","Global","Explore vacancies alongside employer reviews and salary information.",0,"Company research"],["Monster","https://www.monster.it/","Italian platforms","Italy","General recruitment platform with job search and candidate profiles.",0,"Job board"],["Trovolavoro","https://trovolavoro.corriere.it/","Italian platforms","Italy","Corriere della Sera job board with jobs, internships and training opportunities.",0,"Job board"],["AlmaLaurea","https://www.almalaurea.it/","Italian platforms","Italy","Graduate employment information, career services and opportunities for new graduates.",0,"Job board"],["EURES","https://eures.europa.eu/","Public employment","Europe","Official European employment mobility portal for opportunities across EU countries.",0,"Public portal"],["Arbeitnow","https://www.arbeitnow.com/","General job boards","Europe","European job board with a mix of technology and other professional vacancies.",0,"Job board"],["SIISL","https://siisl.lavoro.gov.it/","Public employment","Italy","Italian public employment platform: update your CV, browse vacancies and express interest.",1,"Public portal"],["AppLI","https://appli.lavoro.gov.it/","Public employment","Italy","Free Ministry of Labour career assistant for job discovery, CV preparation and interview practice.",1,"Public portal"],["Cliclavoro","https://www.cliclavoro.gov.it/","Public employment","Italy","Italian Ministry of Labour portal with employment and training information.",0,"Public portal"],["InPA","https://www.inpa.gov.it/","Public employment","Italy","National recruitment portal for Italian public administration competitions and vacancies.",0,"Public portal"],["Bakeca","https://www.bakeca.it/annunci/offerte-di-lavoro/italia/","Seasonal & flexible","Italy","Local advertisements including part-time jobs, stages, hospitality and work-from-home listings.",0,"Classifieds"],["Subito Lavoro","https://www.subito.it/annunci-italia/vendita/offerte-lavoro/","Seasonal & flexible","Italy","Classified advertisements with local employer listings and occasional work.",0,"Classifieds"],["SeasonalHire","https://seasonalhire.it/en","Seasonal & flexible","Italy","Searches seasonal Italian vacancies across hospitality, tourism, agriculture and retail.",0,"Job board"],["Restworld","https://www.restworld.it/","Seasonal & flexible","Italy","Recruitment and job opportunities in restaurants, bars and hospitality.",0,"Job board"],["LavoroTurismo","https://www.lavoroturismo.it/","Seasonal & flexible","Italy","Specialist recruitment for tourism, hotels, restaurants and hospitality.",0,"Job board"],["Job in Tourism","https://www.jobintourism.it/","Seasonal & flexible","Italy","Tourism and hotel-sector vacancies and recruitment.",0,"Job board"],["Adecco","https://www.adecco.it/","Recruitment agencies","Italy","Recruitment agency for temporary, permanent and professional roles.",0,"Agency"],["Randstad","https://www.randstad.it/","Recruitment agencies","Italy","Recruitment, temporary work and professional opportunities.",0,"Agency"],["Manpower","https://www.manpower.it/","Recruitment agencies","Italy","Recruitment and staffing across technical, industrial and office roles.",0,"Agency"],["Gi Group","https://www.gigroup.it/","Recruitment agencies","Italy","Italian employment agency with temporary and permanent opportunities.",0,"Agency"],["Synergie Italia","https://www.synergie-italia.it/","Recruitment agencies","Italy","Recruitment agency with opportunities across multiple sectors.",0,"Agency"],["Openjobmetis","https://www.openjobmetis.it/","Recruitment agencies","Italy","Italian employment agency and job-search portal.",0,"Agency"],["Umana","https://www.umana.it/","Recruitment agencies","Italy","Italian employment agency with job offers and training pathways.",0,"Agency"],["Italian Tech Jobs","https://www.italiantechjobs.com/","Tech","Italy","Technology vacancies in Italy and Europe, with remote-work and Italian-language filters.",0,"Tech board"],["EuroTechJobs","https://www.eurotechjobs.com/job_search","Tech","Europe","European tech jobs with filters for Java, Python, data science, developer roles and experience.",0,"Tech board"],["Tech: Europe","https://jobs.techeurope.io/","Tech","Europe","Curated early-stage and growth-stage technical roles at European companies.",0,"Tech board"],["Job4Good","https://www.job4good.it/","Italian platforms","Italy","Specialist job board for social impact, NGOs and the third sector.",0,"Job board"],["Upwork","https://www.upwork.com/freelance-jobs/","Freelance","Global","Freelance projects in software, data, writing, translation and administrative support.",1,"Marketplace"],["Malt","https://www.malt.com/","Freelance","Europe","Freelance marketplace connecting independent professionals with businesses.",1,"Marketplace"],["Fiverr","https://www.fiverr.com/","Freelance","Global","Offer freelance services in programming, data, translation and digital work.",1,"Marketplace"],["SILA Linguists","https://www.silalinguists.com/job-list.html","Language & translation","Global","Freelance interpreter, translator and transcription vacancies, including Arabic-language roles.",0,"Marketplace"],["ProZ.com","https://www.proz.com/translation-jobs/","Language & translation","Global","Translation and language-services marketplace with freelance job listings.",0,"Marketplace"],["TranslatorsCafe","https://www.translatorscafe.com/","Language & translation","Global","Translation and interpreting directory, jobs and client opportunities.",0,"Marketplace"],["FreeHire","https://freehire.me/","Aggregators & APIs","Global","Job-search aggregation and discovery through MCP/CLI. Useful for structured search, facets, JSON results and market-fit inspection.",0,"Aggregator"],["Arbeitnow API","https://www.arbeitnow.com/api/job-board-api","Aggregators & APIs","Europe","Public JSON job-board feed for exploring European vacancies programmatically; the website is available for normal browsing too.",0,"API"],["Remotive API","https://remotive.com/api/remote-jobs","Aggregators & APIs","Global","Remote-job API feed from Remotive, useful for inspecting listings and source coverage.",0,"API"],["Remote OK API","https://remoteok.com/api","Aggregators & APIs","Global","Machine-readable remote vacancy feed from Remote OK.",0,"API"],["Himalayas Jobs API","https://himalayas.app/jobs/api","Aggregators & APIs","Global","Himalayas job feed endpoint for remote opportunities and structured vacancy data.",0,"API"],["Jobicy API","https://jobicy.com/api/v2/remote-jobs","Aggregators & APIs","Global","Jobicy remote-job API for collecting structured vacancy listings.",0,"API"],["Greenhouse Job Boards API","https://developers.greenhouse.io/job-board.html","ATS platforms","Italy","Employer-specific career-board API. Inspect vacancies directly from companies using Greenhouse.",0,"Employer ATS"],["Lever Postings API","https://github.com/lever/postings-api","ATS platforms","Global","Public postings API for companies using Lever. Useful for direct employer vacancy discovery.",0,"Employer ATS"],["Ashby Job Postings API","https://developers.ashbyhq.com/docs/public-job-posting-api","ATS platforms","Global","Public job-posting API for employer boards hosted on Ashby.",0,"Employer ATS"],["SmartRecruiters Posting API","https://developers.smartrecruiters.com/","ATS platforms","Italy","Developer documentation for accessing company postings through SmartRecruiters.",0,"Employer ATS"],["Unioncamere Excelsior","https://excelsior.unioncamere.net/","Market intelligence","Italy","Italian labour-market forecasts, hiring intentions, skills demand and occupational trends.",0,"Data source"],["Eurostat","https://ec.europa.eu/eurostat","Market intelligence","Europe","Official European statistics for employment, unemployment, wages and labour-market indicators.",0,"Data source"],["Cedefop Skills Intelligence","https://www.cedefop.europa.eu/en/tools/skills-intelligence","Market intelligence","Europe","European skills and labour-market intelligence, including occupations and changing skill needs.",0,"Data source"],["Lightcast","https://lightcast.io/","Market intelligence","Global","Labour-market analytics and skills intelligence based on job-posting and workforce data. Some services are commercial.",0,"Data source"],["Remotive","https://remotive.com/remote-jobs","Remote","Global","Remote-first vacancies, particularly useful for software and digital roles.",0,"Remote board"],["Remote OK","https://remoteok.com/","Remote","Global","Remote job listings across technology, development, design and more.",0,"Remote board"],["Himalayas","https://himalayas.app/jobs","Remote","Global","Remote job discovery with company and role information.",0,"Remote board"],["Jobicy","https://jobicy.com/jobs","Remote","Global","Remote vacancies across technology, marketing, operations and other fields.",0,"Remote board"],["We Work Remotely","https://weworkremotely.com/","Remote","Global","Established remote-work job board with developer and non-developer roles.",0,"Remote board"],["Hacker News — Who is hiring?","https://news.ycombinator.com/jobs","Tech","Global","Monthly community hiring threads, often posted directly by founders and engineers.",0,"Tech board"],["The Muse","https://www.themuse.com/search","General job boards","Global","Explore employers, career advice and job opportunities.",0,"Company research"],["Google Alerts","https://www.google.com/alerts","Market intelligence","Global","Create alerts for hiring announcements, company names and specific job titles.",0,"Tool"],["Erasmus Intern","https://erasmusintern.org/","General job boards","Europe","Traineeships and internships at European companies, with Erasmus+ links.",0,"Job board"],["Join","https://join.com/","General job boards","Europe","Free hiring platform used by many European SMEs; browse openings by country.",0,"Job board"],["Working Nomads","https://www.workingnomads.com/jobs","Remote","Global","Curated remote jobs, filterable by category and time zone.",0,"Remote board"],["Remote.co","https://remote.co/remote-jobs/","Remote","Global","Remote jobs in tech and non-tech, plus remote-work guides.",0,"Remote board"],["Jobspresso","https://jobspresso.co/","Remote","Global","Hand-picked remote jobs in tech, marketing and support.",0,"Remote board"],["NoDesk","https://nodesk.co/remote-jobs/","Remote","Global","Remote jobs and a directory of remote-first companies.",0,"Remote board"],["Europe Remotely","https://europeremotely.com/","Remote","Europe","Remote jobs that accept candidates based in Europe.",0,"Remote board"],["FlexJobs","https://www.flexjobs.com/","Remote","Global","Screened remote and flexible jobs. Paid subscription to view listings.",1,"Remote board"],["Work at a Startup","https://www.workatastartup.com/jobs","Tech","Global","Y Combinator startup roles, including junior engineering positions.",0,"Tech board"],["Arc","https://arc.dev/remote-jobs","Tech","Global","Remote developer jobs at vetted companies.",0,"Tech board"],["Landing.jobs","https://landing.jobs/jobs","Tech","Europe","Tech jobs in Europe, with relocation and visa-friendly filters.",0,"Tech board"],["Python Job Board","https://www.python.org/jobs/","Tech","Global","Official Python.org board with Python roles worldwide.",0,"Tech board"],["Berlin Startup Jobs","https://berlinstartupjobs.com/","Tech","Europe","Startup tech jobs in Berlin and across Europe, many in English.",0,"Tech board"],["Mostaql","https://mostaql.com/projects","Freelance","Global","Arabic-language freelance marketplace for projects and clients.",1,"Marketplace"],["Khamsat","https://khamsat.com/","Freelance","Global","Arabic micro-services marketplace for selling small freelance gigs.",1,"Marketplace"],["Freelancer","https://www.freelancer.com/jobs/","Freelance","Global","Large freelance marketplace with software, data and writing projects.",1,"Marketplace"],["PeoplePerHour","https://www.peopleperhour.com/freelance-jobs","Freelance","Europe","UK and Europe freelance marketplace with hourly and fixed-price work.",1,"Marketplace"],["Toptal","https://www.toptal.com/talent/apply","Freelance","Global","Vetted freelance network; apply through a screening process.",1,"Marketplace"],["Orienta","https://www.orienta.net/","Recruitment agencies","Italy","Italian employment agency with temporary and permanent roles.",0,"Agency"],["Tempor","https://www.tempor.it/","Recruitment agencies","Italy","Italian employment agency covering industry, services and offices.",0,"Agency"],["Etjca","https://www.etjca.it/","Recruitment agencies","Italy","Employment agency with temporary work, training and local branches.",0,"Agency"],["Quanta","https://www.quanta.com/","Recruitment agencies","Italy","Italian staffing and recruitment group with specialist divisions.",0,"Agency"],["Garanzia Giovani","https://www.garanziagiovani.gov.it/","Public employment","Italy","National programme for under-30s: traineeships, training and job support.",0,"Public portal"],["ANPAL","https://www.anpal.gov.it/","Public employment","Italy","National agency for active labour policies; programmes and official job information.",0,"Public portal"],["Gazzetta Ufficiale: Concorsi","https://www.gazzettaufficiale.it/30giorni/concorsi","Public employment","Italy","Official list of public competitions published in the last 30 days.",0,"Public portal"],["EPSO","https://epso.europa.eu/en","Public employment","Europe","EU institutions recruitment: competitions, traineeships and language roles.",0,"Public portal"],["Europass","https://europass.europa.eu/en","Public employment","Europe","EU CV builder, skills profile and job search tools.",0,"Public portal"],["EURAXESS Jobs","https://euraxess.ec.europa.eu/jobs/search","Public employment","Europe","Research positions and fellowships across Europe.",0,"Public portal"],["Hosco","https://www.hosco.com/en/jobs","Seasonal & flexible","Global","Hospitality jobs and seasonal positions worldwide.",0,"Job board"],["Workable Jobs","https://jobs.workable.com/","ATS platforms","Global","Search openings from companies that hire through Workable.",0,"Employer ATS"],["ISTAT","https://www.istat.it/","Market intelligence","Italy","Italian national statistics on employment, wages and the labour market.",0,"Data source"],["Levels.fyi","https://www.levels.fyi/","Market intelligence","Global","Salary data for tech roles, useful before negotiating.",0,"Data source"],["Indeed Hiring Lab","https://www.hiringlab.org/","Market intelligence","Global","Research on job-posting trends, including European countries.",0,"Data source"],["ESCO","https://esco.ec.europa.eu/en","Market intelligence","Europe","EU classification of occupations and skills; helps match CV wording to roles.",0,"Data source"],["Adzuna","https://www.adzuna.it/","Aggregators & APIs","Italy","Job search engine with salary estimates and alerts.",0,"Aggregator"]], CATS=["General job boards", "Italian platforms", "Remote", "Tech", "Freelance", "Recruitment agencies", "Public employment", "Language & translation", "Seasonal & flexible", "Aggregators & APIs", "ATS platforms", "Market intelligence"], REGS=["Italy","Europe","Global"];
+const P=DATA.map(([name,url,cat,reg,desc,acct,type])=>({name,url,cat,reg,desc,acct,type,hue:CATS.indexOf(cat)*30+170}));
+const POPULAR=["LinkedIn Jobs","Indeed Italy","InfoJobs","EURES","FreeHire","Remotive","Italian Tech Jobs","Upwork"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const byName=n=>P.find(p=>p.name===n);
+let pins=store.get("trampolino:pins",null);
+if(pins===null)pins=store.get("jobhub-favorites",[]);
+pins=pins.filter(byName);
+let recent=store.get("trampolino:recent",[]).filter(byName);
+let cat="All",reg="All",q="",armed=null;
+
+function visible(){
+  const t=q.trim().toLowerCase();
+  return P.filter(p=>(cat==="All"||p.cat===cat)&&(reg==="All"||p.reg===reg)&&(!t||(p.name+" "+p.desc+" "+p.type+" "+p.cat+" "+p.reg).toLowerCase().includes(t)));
+}
+const tile=p=>`<span class="tile" style="--h:${p.hue}">${esc(p.name[0])}</span>`;
+const pill=p=>`<a class="pill" href="${esc(p.url)}" target="_blank" rel="noopener" data-open="${esc(p.name)}">${tile(p)}${esc(p.name)}</a>`;
+const card=p=>{const on=pins.includes(p.name);return `<article class="card">
+<div class="top">${tile(p)}<div class="who"><a class="name" href="${esc(p.url)}" target="_blank" rel="noopener" data-open="${esc(p.name)}">${esc(p.name)}</a><div class="meta">${esc(p.type)} · ${esc(p.reg)}</div></div>
+<button class="pin" data-pin="${esc(p.name)}" aria-pressed="${on}" aria-label="${on?"Unpin":"Pin"} ${esc(p.name)}" title="${on?"Unpin":"Pin"}">${on?"★":"☆"}</button></div>
+<p>${esc(p.desc)}</p>${p.acct?'<span class="tag">Account needed</span>':""}</article>`};
+
+function render(){
+  const list=visible();
+  $("#total").textContent=P.length;
+  $("#count").textContent=list.length===P.length?`All ${P.length} platforms`:`${list.length} of ${P.length} platforms`;
+  $("#cats").innerHTML=["All",...CATS].map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${c==="All"?"All categories":esc(c)}</button>`).join("");
+  $("#regs").innerHTML=["All",...REGS].map(r=>`<button class="chip reg" data-reg="${r}" aria-pressed="${r===reg}">${r==="All"?"Any country":r}</button>`).join("");
+  const oa=$("#openAll");oa.disabled=!list.length;oa.classList.toggle("armed",armed===list.length);
+  oa.textContent=armed===list.length&&list.length?`Click again to open ${list.length} tabs`:`Open all visible (${list.length})`;
+  const home=!q.trim()&&cat==="All"&&reg==="All";
+  let ex="";
+  if(home){
+    const top=(pins.length?pins:POPULAR).map(byName).filter(Boolean);
+    ex+=`<h2>${pins.length?"Pinned":"Popular"} <small>${pins.length?"Your shortcuts":"Pin ☆ any card to replace these"}</small></h2><div class="pills">${top.map(pill).join("")}</div>`;
+    if(recent.length)ex+=`<h2>Recently opened</h2><div class="pills">${recent.map(byName).map(pill).join("")}</div>`;
+  }
+  $("#extras").innerHTML=ex;
+  $("#list").innerHTML=list.length?CATS.map(c=>{const g=list.filter(p=>p.cat===c);return g.length?`<h2>${esc(c)} <small>${g.length}</small></h2><div class="grid">${g.map(card).join("")}</div>`:""}).join(""):`<div class="empty">No platforms match. Clear the search or choose another category.</div>`;
+}
+function remember(name){recent=[name,...recent.filter(n=>n!==name)].slice(0,8);store.set("trampolino:recent",recent);setTimeout(render,0)}
+
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]");if(o){remember(o.dataset.open);return}
+  const pn=e.target.closest("[data-pin]");if(pn){const n=pn.dataset.pin;pins=pins.includes(n)?pins.filter(x=>x!==n):[...pins,n];store.set("trampolino:pins",pins);render();return}
+  const c=e.target.closest("[data-cat]");if(c){cat=c.dataset.cat;armed=null;render();return}
+  const r=e.target.closest("[data-reg]");if(r){reg=r.dataset.reg;armed=null;render()}
+});
+$("#q").addEventListener("input",e=>{q=e.target.value;armed=null;render()});
+$("#q").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){const f=visible()[0];if(f){window.open(f.url,"_blank","noopener");remember(f.name)}}
+  if(e.key==="Escape"){e.target.value="";q="";render()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}});
+$("#openAll").addEventListener("click",()=>{
+  const list=visible();if(!list.length)return;
+  if(list.length>8&&armed!==list.length){armed=list.length;render();setTimeout(()=>{armed=null;render()},4000);return}
+  list.forEach(p=>window.open(p.url,"_blank","noopener"));armed=null;render();
+});
+render();
+</script>
+</body>
+</html>
